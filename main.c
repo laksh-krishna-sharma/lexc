@@ -66,7 +66,7 @@ static int lexicalAnalyzer(const char *input) {
   int left = 0, right = 0;
   int len = strlen(input);
 
-  while (right <= len && left <= right) {
+  while (right < len && left <= right) {
     if (!isDelimiter(input[right]))
       right++;
 
@@ -103,19 +103,36 @@ static int lexicalAnalyzer(const char *input) {
 }
 
 int main(void) {
-  // Input 01
-  const char lex_input[MAX_LENGTH] = "int a = b + c";
-  printf("For Expression \"%s\":\n", lex_input);
-  if (lexicalAnalyzer(lex_input) != EXIT_SUCCESS) {
-    return EXIT_FAILURE;
-  }
-  printf(" \n");
+  char lex_input[MAX_LENGTH];
+  printf("Enter an expression (Ctrl+C to exit):\n");
 
-  // Input 02
-  const char lex_input01[MAX_LENGTH] = "int x=ab+bc+30+switch+ 0y ";
-  printf("For Expression \"%s\":\n", lex_input01);
-  if (lexicalAnalyzer(lex_input01) != EXIT_SUCCESS) {
+  while (fgets(lex_input, sizeof(lex_input), stdin) != NULL) {
+    size_t inputLength = strlen(lex_input);
+    if (inputLength > 0 && lex_input[inputLength - 1] == '\n') {
+      lex_input[--inputLength] = '\0';
+    } else {
+      int nextChar = getchar();
+      if (nextChar != '\n' && nextChar != EOF) {
+        while (nextChar != '\n' && nextChar != EOF) {
+          nextChar = getchar();
+        }
+        fprintf(stderr, "Input exceeds the maximum length of %d characters.\n",
+                MAX_LENGTH - 1);
+        return EXIT_FAILURE;
+      }
+    }
+
+    printf("For Expression \"%s\":\n", lex_input);
+    if (lexicalAnalyzer(lex_input) != EXIT_SUCCESS) {
+      return EXIT_FAILURE;
+    }
+    printf(" \n");
+  }
+
+  if (ferror(stdin)) {
+    perror("fgets");
     return EXIT_FAILURE;
   }
-  return (0);
+
+  return EXIT_SUCCESS;
 }
