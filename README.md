@@ -1,4 +1,4 @@
-# C Lexical Analyzer
+# lexc
 
 A lightweight lexical analyzer written in C that uses a two pointer sliding window algorithm to tokenize source code into keywords, identifiers, integers, operators, and unidentified tokens.
 
